@@ -78,6 +78,31 @@ const CHECKS = [
     const again = load(storage);
     equal([again.tasks.length, again.habits[0].days], [3, [TODAY]], "after reload");
   }],
+  ["R11", "Importing a CSV adds its tasks with their due date, category and note", () => {
+    const importTasks = need("importTasks");
+    const csv = 'title,due,category,note\nWater the plants,2027-01-13,Home,\n"Call the landlord, again",2027-01-21,home,"say ""hi"""\n';
+    const { tasks, added } = importTasks([], csv);
+    equal(added, 2, "added");
+    equal(tasks.map((t) => [t.title, t.due, t.category, t.note, t.status]),
+      [["Water the plants", "2027-01-13", "Home", "", "todo"], ["Call the landlord, again", "2027-01-21", "Home", 'say "hi"', "todo"]], "tasks");
+  }],
+  ["R11", "Import skips duplicates and invalid rows, and says why", () => {
+    const importTasks = need("importTasks");
+    const board = addTask([], { title: "Renew the domain", due: "2027-01-25", category: "Home" });
+    const csv = [
+      "title,due,category,note",
+      "Renew the domain,2027-01-25,Home,",      // already on the board
+      "Pay the bill,2027-01-04,Home,",
+      "Pay the bill,2027-01-04,Home,",          // twice in the file
+      "Pay the bill,2027-01-14,Home,",          // same title, other date: kept
+      ",2027-01-10,Work,",                      // no title
+      "Sort photos,12/01/2027,Home,",           // not YYYY-MM-DD
+      "Hack,2027-01-10,<img src=x>,",           // unknown category
+    ].join("\n");
+    const { tasks, added, skipped } = importTasks(board, csv);
+    equal([added, tasks.length], [2, 3], "added and total");
+    equal(skipped.map((s) => s.line), [2, 4, 6, 7, 8], "skipped lines");
+  }],
 ];
 
 function runChecks() {

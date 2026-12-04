@@ -14,3 +14,7 @@ What the board must do. Each requirement has a number; the checks page (`tests/t
 - **R10** The board works on a phone-sized window, and its data survives a page reload.
 
 Your own requirements start at R11.
+
+- **R11** Tasks can be imported from a CSV file with a header row (title, due, category, note). A row with no title,
+  a due date that is not YYYY-MM-DD or an unknown category is skipped, and so is a task whose title and due date are
+  already on the board; the board says what it imported and what it skipped.

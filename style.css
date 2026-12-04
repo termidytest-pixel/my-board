@@ -31,6 +31,9 @@ input, select, button { font: inherit; padding: 6px 8px; border: 1px solid #d0d7
 button { background: #1f6feb; color: #fff; border-color: #1f6feb; cursor: pointer; white-space: nowrap; }
 #search { width: 100%; margin-bottom: 8px; }
 .sort-by { margin-left: 8px; font-size: 14px; color: #57606a; }
+.import { margin-left: 8px; font-size: 14px; color: #1f6feb; cursor: pointer; text-decoration: underline; }
+.import input { display: none; }
+#import-result { margin: 8px 0 0; }
 
 ul { list-style: none; margin: 0; padding: 0; }
 

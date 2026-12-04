@@ -80,6 +80,66 @@ function doneToday(tasks, today = todayISO()) {
   return tasks.filter((t) => t.status === "done" && t.done_at === today).length;
 }
 
+// ---------- import (R11) ----------
+
+// Splits CSV text into rows of fields. Handles quoted fields ("a, b" and "say ""hi"""), CRLF and a leading BOM.
+function parseCSV(text) {
+  const rows = [];
+  let row = [], field = "", quoted = false;
+  text = text.replace(/^﻿/, "");
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) {
+      if (c === '"' && text[i + 1] === '"') { field += '"'; i++; }
+      else if (c === '"') quoted = false;
+      else field += c;
+    } else if (c === '"') quoted = true;
+    else if (c === ",") { row.push(field); field = ""; }
+    else if (c === "\n" || c === "\r") {
+      if (c === "\r" && text[i + 1] === "\n") i++;
+      row.push(field); rows.push(row); row = []; field = "";
+    } else field += c;
+  }
+  if (field !== "" || row.length) { row.push(field); rows.push(row); }
+  return rows.filter((r) => r.some((f) => f.trim() !== ""));
+}
+
+function isISODate(s) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  return todayISO(new Date(s + "T00:00:00")) === s; // rejects 2027-02-30 and the like
+}
+
+// Adds the tasks of a CSV with a header row (title, due, category, note; any order, extra columns ignored).
+// Each row is checked: it needs a title, a YYYY-MM-DD due date and one of CATEGORIES. A task whose title and
+// due date are already on the board (or earlier in the file) is skipped. Returns the new list and a report.
+function importTasks(tasks, csvText) {
+  const [header = [], ...rows] = parseCSV(csvText);
+  const col = Object.fromEntries(header.map((h, i) => [h.trim().toLowerCase(), i]));
+  if (!("title" in col) || !("due" in col)) {
+    return { tasks, added: 0, skipped: [{ line: 1, title: "", reason: "the header needs title and due columns" }] };
+  }
+  const key = (title, due) => title.trim().toLowerCase() + "|" + due;
+  const seen = new Set(tasks.filter((t) => !t.deleted).map((t) => key(t.title, t.due)));
+  const get = (r, name) => (name in col ? (r[col[name]] || "").trim() : "");
+  const skipped = [];
+  let added = 0;
+  rows.forEach((r, i) => {
+    const line = i + 2;
+    const title = get(r, "title"), due = get(r, "due"), note = get(r, "note");
+    const category = CATEGORIES.find((c) => c.toLowerCase() === get(r, "category").toLowerCase());
+    let reason = "";
+    if (!title) reason = "no title";
+    else if (!isISODate(due)) reason = `due date "${due}" is not YYYY-MM-DD`;
+    else if (!category) reason = `unknown category "${get(r, "category")}"`;
+    else if (seen.has(key(title, due))) reason = "already on the board";
+    if (reason) { skipped.push({ line, title, reason }); return; }
+    seen.add(key(title, due));
+    tasks = addTask(tasks, { title, due, category, note });
+    added++;
+  });
+  return { tasks, added, skipped };
+}
+
 // ---------- habits ----------
 
 function markHabit(habits, id, day) {
@@ -207,6 +267,20 @@ function start() {
   filter.onchange = () => rerender(state);
   document.getElementById("sort-by").onchange = () => rerender(state);
   document.getElementById("search").oninput = () => rerender(state);
+  const importFile = document.getElementById("import-file");
+  importFile.onchange = async () => {
+    const file = importFile.files[0];
+    if (!file) return;
+    const result = importTasks(state.tasks, await file.text());
+    importFile.value = ""; // lets the same file be picked again
+    filter.value = "";
+    document.getElementById("search").value = "";
+    update(state, { tasks: result.tasks });
+    const msg = document.getElementById("import-result");
+    msg.textContent = `Imported ${result.added} task${result.added === 1 ? "" : "s"} from ${file.name}` +
+      (result.skipped.length ? `, skipped ${result.skipped.length}: ` +
+        result.skipped.map((s) => `line ${s.line}${s.title ? ` "${s.title}"` : ""} (${s.reason})`).join("; ") : ".");
+  };
   rerender(state);
 }
 
