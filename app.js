@@ -55,7 +55,10 @@ function deleteTask(tasks, id) {
   return tasks.map((t) => (t.id === id ? { ...t, deleted: true } : t));
 }
 
-function sortTasks(tasks) {
+function sortTasks(tasks, by = "due") {
+  if (by === "title") {
+    return [...tasks].sort((a, b) => a.title.localeCompare(b.title, undefined, { sensitivity: "base" }));
+  }
   return [...tasks].sort((a, b) => a.due.localeCompare(b.due)); // R3: ISO dates sort by date
 }
 
@@ -124,11 +127,11 @@ function sampleTasks(today = todayISO()) {
 
 // ---------- the page ----------
 
-function render(state, query, category) {
+function render(state, query, category, sortBy) {
   const list = document.getElementById("tasks");
   list.innerHTML = "";
   const notDeleted = state.tasks.filter((t) => !t.deleted);
-  const sorted = sortTasks(notDeleted);
+  const sorted = sortTasks(notDeleted, sortBy);
   const matchingSearch = searchTasks(sorted, query);
   const visible = filterByCategory(matchingSearch, category);
   for (const t of visible) {
@@ -175,9 +178,14 @@ function update(state, change) {
   rerender(state);
 }
 
-// Draws the board with whatever the search box and the category filter currently say.
+// Draws the board with whatever the search box, the category filter and the sort menu currently say.
 function rerender(state) {
-  render(state, document.getElementById("search").value, document.getElementById("category-filter").value);
+  render(
+    state,
+    document.getElementById("search").value,
+    document.getElementById("category-filter").value,
+    document.getElementById("sort-by").value
+  );
 }
 
 function start() {
@@ -197,6 +205,7 @@ function start() {
   const filter = document.getElementById("category-filter");
   for (const c of CATEGORIES) filter.add(new Option(c, c));
   filter.onchange = () => rerender(state);
+  document.getElementById("sort-by").onchange = () => rerender(state);
   document.getElementById("search").oninput = () => rerender(state);
   rerender(state);
 }
