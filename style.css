@@ -43,6 +43,7 @@ ul { list-style: none; margin: 0; padding: 0; }
 .task .title { flex: 1; }
 .task .category { font-size: 13px; color: #57606a; background: #eaeef2; border-radius: 10px; padding: 2px 8px; }
 .task .due { font-size: 13px; color: #57606a; width: 56px; text-align: right; }
+.task.overdue .title, .task.overdue .due { color: #cf222e; }
 .task.done .title { text-decoration: line-through; color: #8c959f; }
 .task .delete { background: none; border: none; color: #8c959f; font-size: 18px; padding: 0 4px; }
 

@@ -64,6 +64,10 @@ function searchTasks(tasks, query) {
   return tasks.filter((t) => t.title.includes(query));
 }
 
+function isOverdue(task, today = todayISO()) {
+  return task.status !== "done" && task.due < today; // R4: ISO dates compare as strings
+}
+
 function doneToday(tasks, today = todayISO()) {
   return tasks.filter((t) => t.status === "done" && t.done_at === today).length;
 }
@@ -121,7 +125,7 @@ function render(state, query) {
   const visible = searchTasks(sortTasks(state.tasks.filter((t) => !t.deleted)), query);
   for (const t of visible) {
     const li = document.createElement("li");
-    li.className = "task" + (t.status === "done" ? " done" : "");
+    li.className = "task" + (t.status === "done" ? " done" : "") + (isOverdue(t) ? " overdue" : "");
     li.innerHTML = `
       <input type="checkbox" ${t.status === "done" ? "checked" : ""} aria-label="Done">
       <span class="title"></span>
