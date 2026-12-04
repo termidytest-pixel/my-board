@@ -64,6 +64,11 @@ function searchTasks(tasks, query) {
   return tasks.filter((t) => t.title.includes(query));
 }
 
+function filterByCategory(tasks, category) {
+  if (!category) return tasks; // R7: an empty category means "All categories"
+  return tasks.filter((t) => t.category === category);
+}
+
 function isOverdue(task, today = todayISO()) {
   return task.status !== "done" && task.due < today; // R4: ISO dates compare as strings
 }
@@ -119,10 +124,13 @@ function sampleTasks(today = todayISO()) {
 
 // ---------- the page ----------
 
-function render(state, query) {
+function render(state, query, category) {
   const list = document.getElementById("tasks");
   list.innerHTML = "";
-  const visible = searchTasks(sortTasks(state.tasks.filter((t) => !t.deleted)), query);
+  const notDeleted = state.tasks.filter((t) => !t.deleted);
+  const sorted = sortTasks(notDeleted);
+  const matchingSearch = searchTasks(sorted, query);
+  const visible = filterByCategory(matchingSearch, category);
   for (const t of visible) {
     const li = document.createElement("li");
     li.className = "task" + (t.status === "done" ? " done" : "") + (isOverdue(t) ? " overdue" : "");
@@ -164,7 +172,12 @@ function render(state, query) {
 function update(state, change) {
   Object.assign(state, change);
   save(state);
-  render(state, document.getElementById("search").value);
+  rerender(state);
+}
+
+// Draws the board with whatever the search box and the category filter currently say.
+function rerender(state) {
+  render(state, document.getElementById("search").value, document.getElementById("category-filter").value);
 }
 
 function start() {
@@ -176,11 +189,16 @@ function start() {
   form.onsubmit = (e) => {
     e.preventDefault();
     const f = form.elements;
+    const filter = document.getElementById("category-filter");
+    if (filter.value && filter.value !== f.category.value) filter.value = ""; // show the new task, not hide it
     update(state, { tasks: addTask(state.tasks, { title: f.title.value, due: f.due.value, category: f.category.value }) });
     f.title.value = "";
   };
-  document.getElementById("search").oninput = (e) => render(state, e.target.value);
-  render(state, "");
+  const filter = document.getElementById("category-filter");
+  for (const c of CATEGORIES) filter.add(new Option(c, c));
+  filter.onchange = () => rerender(state);
+  document.getElementById("search").oninput = () => rerender(state);
+  rerender(state);
 }
 
 if (typeof document !== "undefined" && document.getElementById("board")) start();
