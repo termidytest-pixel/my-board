@@ -18,3 +18,5 @@ Your own requirements start at R11.
 - **R11** Tasks can be imported from a CSV file with a header row (title, due, category, note). A row with no title,
   a due date that is not YYYY-MM-DD or an unknown category is skipped, and so is a task whose title and due date are
   already on the board; the board says what it imported and what it skipped.
+- **R12** There is a Health category, next to Work, Learning and Home, and a new task is in Health unless another
+  category is picked.

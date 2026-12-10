@@ -103,6 +103,12 @@ const CHECKS = [
     equal([added, tasks.length], [2, 3], "added and total");
     equal(skipped.map((s) => s.line), [2, 4, 6, 7, 8], "skipped lines");
   }],
+  ["R12", "Health is a category, and a new task with no category picked is in Health", () => {
+    const [t] = addTask([], { title: "Book the dentist", due: "2026-12-15" });
+    equal(t.category, "Health", "category of a new task");
+    const { tasks } = need("importTasks")([], "title,due,category,note\nGo for a run,2026-12-11,health,\n");
+    equal(tasks.map((x) => x.category), ["Health"], "imported Health task");
+  }],
 ];
 
 function runChecks() {

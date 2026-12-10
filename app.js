@@ -2,7 +2,8 @@
 
 const TASKS_KEY = "myboard.tasks";
 const HABITS_KEY = "myboard.habits";
-const CATEGORIES = ["Work", "Learning", "Home"];
+const CATEGORIES = ["Work", "Learning", "Home", "Health"];
+const DEFAULT_CATEGORY = "Health"; // R12: new tasks start in Health
 const HABITS = ["Water", "Walk", "Read", "Sleep"];
 
 // ---------- dates ----------
@@ -38,7 +39,7 @@ function addTask(tasks, { title, due, category, note }) {
     id: nextTaskId(tasks),
     title: cleanTitle,
     due: due || todayISO(),
-    category: category || CATEGORIES[0],
+    category: category || DEFAULT_CATEGORY,
     status: "todo",
     note: note || "",
     done_at: "",
@@ -253,6 +254,7 @@ function start() {
   const form = document.getElementById("add-form");
   const select = form.elements.category;
   for (const c of CATEGORIES) select.add(new Option(c, c));
+  select.value = DEFAULT_CATEGORY;
   form.elements.due.value = todayISO();
   form.onsubmit = (e) => {
     e.preventDefault();
