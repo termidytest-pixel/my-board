@@ -78,7 +78,7 @@ function isOverdue(task, today = todayISO()) {
 }
 
 function doneToday(tasks, today = todayISO()) {
-  return tasks.filter((t) => t.status === "done" && t.done_at === today).length;
+  return tasks.filter((t) => !t.deleted && t.status === "done" && t.done_at === today).length; // R8: a deleted task no longer counts
 }
 
 // ---------- import (R11) ----------

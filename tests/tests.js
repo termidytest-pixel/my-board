@@ -66,6 +66,12 @@ const CHECKS = [
     tasks = setDone(tasks, "t-0002", true, "2026-12-09");
     equal(doneToday(tasks, TODAY), 1, "done today");
   }],
+  ["R8", "A task finished today and then deleted is not counted in \"Done today\"", () => {
+    let tasks = setDone(three(), "t-0001", true, TODAY);
+    tasks = setDone(tasks, "t-0003", true, TODAY);
+    tasks = deleteTask(tasks, "t-0001");
+    equal(doneToday(tasks, TODAY), 1, "done today after deleting one");
+  }],
   ["R9", "Tasks can be exported to CSV with a header row", () => {
     const toCSV = need("toCSV");
     const lines = toCSV(three()).trim().split("\n");

@@ -9,7 +9,7 @@ What the board must do. Each requirement has a number; the checks page (`tests/t
 - **R5** Search finds tasks by title, whatever the letter case.
 - **R6** Each habit can be marked done for a day; the streak counts the days in a row.
 - **R7** Tasks can be filtered by category.
-- **R8** "Done today" counts the tasks finished today.
+- **R8** "Done today" counts the tasks finished today; a task that has been deleted is not counted.
 - **R9** Tasks can be exported to a CSV file.
 - **R10** The board works on a phone-sized window, and its data survives a page reload.
 
