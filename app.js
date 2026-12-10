@@ -145,6 +145,22 @@ function importTasks(tasks, csvText) {
   return { tasks, added, skipped };
 }
 
+// ---------- export (R9) ----------
+
+const CSV_COLUMNS = ["title", "due", "category", "note", "status"];
+
+// Quotes a field when it holds a comma, a quote or a line break, the way parseCSV reads it back.
+function csvField(value) {
+  const s = String(value ?? "");
+  return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+
+// The tasks on the board (deleted ones left out) as CSV with a header row that importTasks can read back.
+function toCSV(tasks) {
+  const rows = tasks.filter((t) => !t.deleted).map((t) => CSV_COLUMNS.map((c) => csvField(t[c])).join(","));
+  return [CSV_COLUMNS.join(","), ...rows].join("\n") + "\n";
+}
+
 // ---------- habits ----------
 
 function markHabit(habits, id, day) {
@@ -288,6 +304,14 @@ function start() {
     msg.textContent = `Imported ${result.added} task${result.added === 1 ? "" : "s"} from ${file.name}` +
       (result.skipped.length ? `, skipped ${result.skipped.length}: ` +
         result.skipped.map((s) => `line ${s.line}${s.title ? ` "${s.title}"` : ""} (${s.reason})`).join("; ") : ".");
+  };
+  document.getElementById("export-csv").onclick = () => {
+    const url = URL.createObjectURL(new Blob([toCSV(state.tasks)], { type: "text/csv" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `my-board-${todayISO()}.csv`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 0); // after the download has started
   };
   rerender(state);
 }

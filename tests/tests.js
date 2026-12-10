@@ -78,6 +78,14 @@ const CHECKS = [
     equal(lines.length, 4, "lines (header + 3 tasks)");
     if (!lines[0].includes("title") || !lines[0].includes("due")) throw new Error(`header has no title or due: ${lines[0]}`);
   }],
+  ["R9", "An exported CSV imports back as the same tasks, commas and quotes included", () => {
+    let tasks = addTask([], { title: "Call the landlord, again", due: "2027-01-21", category: "Home", note: 'say "hi"' });
+    tasks = addTask(tasks, { title: "Old task", due: "2027-01-22", category: "Work" });
+    tasks = deleteTask(tasks, "t-0002");
+    const { tasks: back, added } = need("importTasks")([], need("toCSV")(tasks));
+    equal(added, 1, "imported (deleted task left out)");
+    equal(back.map((t) => [t.title, t.due, t.category, t.note]), [["Call the landlord, again", "2027-01-21", "Home", 'say "hi"']], "tasks");
+  }],
   ["R10", "Tasks and habits survive a page reload", () => {
     const storage = memoryStorage();
     save({ tasks: three(), habits: [{ id: "h-read", name: "Read", days: [TODAY] }] }, storage);
