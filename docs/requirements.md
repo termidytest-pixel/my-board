@@ -20,3 +20,5 @@ Your own requirements start at R11.
   already on the board; the board says what it imported and what it skipped.
 - **R12** There is a Health category, next to Work, Learning and Home, and a new task is in Health unless another
   category is picked.
+- **R13** Next to the Tasks heading the board shows how many tasks are still open: not done and not deleted,
+  counted over the whole board whatever the search or category filter shows.

@@ -77,6 +77,10 @@ function isOverdue(task, today = todayISO()) {
   return task.status !== "done" && task.due < today; // R4: ISO dates compare as strings
 }
 
+function openCount(tasks) {
+  return tasks.filter((t) => !t.deleted && t.status !== "done").length; // R13: still open = not done, not deleted
+}
+
 function doneToday(tasks, today = todayISO()) {
   return tasks.filter((t) => !t.deleted && t.status === "done" && t.done_at === today).length; // R8: a deleted task no longer counts
 }
@@ -211,6 +215,8 @@ function render(state, query, category, sortBy) {
     list.appendChild(li);
   }
   document.getElementById("done-today").textContent = doneToday(state.tasks);
+  const open = openCount(state.tasks);
+  document.getElementById("open-count").textContent = `${open} open`;
 
   const habitList = document.getElementById("habits");
   habitList.innerHTML = "";

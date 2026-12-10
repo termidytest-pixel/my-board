@@ -12,6 +12,7 @@ body {
 header { display: flex; align-items: baseline; justify-content: space-between; }
 h1 { margin: 0 0 16px; font-size: 28px; }
 h2 { margin: 0 0 12px; font-size: 18px; }
+h2 .count { margin-left: 6px; font-size: 14px; font-weight: normal; color: #57606a; }
 .summary { margin: 0; color: #57606a; }
 
 .panel {

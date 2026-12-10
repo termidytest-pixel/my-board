@@ -115,6 +115,13 @@ const CHECKS = [
     const { tasks } = need("importTasks")([], "title,due,category,note\nGo for a run,2026-12-11,health,\n");
     equal(tasks.map((x) => x.category), ["Health"], "imported Health task");
   }],
+  ["R13", "The open count leaves out done and deleted tasks", () => {
+    const openCount = need("openCount");
+    equal(openCount(three()), 3, "open with nothing done");
+    let tasks = setDone(three(), "t-0001", true, TODAY);
+    tasks = deleteTask(tasks, "t-0002");
+    equal(openCount(tasks), 1, "open after one done and one deleted");
+  }],
 ];
 
 function runChecks() {
