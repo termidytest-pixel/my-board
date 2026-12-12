@@ -65,7 +65,8 @@ function sortTasks(tasks, by = "due") {
 
 function searchTasks(tasks, query) {
   if (!query) return tasks;
-  return tasks.filter((t) => t.title.includes(query));
+  const q = query.toLowerCase(); // R5: whatever the letter case
+  return tasks.filter((t) => t.title.toLowerCase().includes(q));
 }
 
 function filterByCategory(tasks, category) {
