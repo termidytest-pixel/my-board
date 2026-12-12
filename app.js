@@ -64,8 +64,8 @@ function sortTasks(tasks, by = "due") {
 }
 
 function searchTasks(tasks, query) {
-  if (!query) return tasks;
-  const q = query.toLowerCase(); // R5: whatever the letter case
+  const q = (query || "").trim().toLowerCase(); // R5: whatever the letter case; titles are trimmed too
+  if (!q) return tasks;
   return tasks.filter((t) => t.title.toLowerCase().includes(q));
 }
 
