@@ -200,6 +200,12 @@ function allHabitsStreak(habits, today = todayISO()) {
   return count;
 }
 
+// R17: the Habit Hop address, with one orb for each habit ticked on the given day.
+function habitHopURL(habits, today = todayISO()) {
+  const ticked = habits.filter((h) => h.days.includes(today)).map((h) => encodeURIComponent(h.name));
+  return "games/habit-hop/index.html?habits=" + ticked.join(",");
+}
+
 // ---------- storage ----------
 
 function load(storage = localStorage) {
@@ -281,7 +287,9 @@ function render(state, query, category, sortBy) {
     }
     habitList.appendChild(row);
   }
-  document.getElementById("play-habit-hop").hidden = !allDoneToday(state.habits, today); // R16
+  const play = document.getElementById("play-habit-hop");
+  play.hidden = !allDoneToday(state.habits, today); // R16
+  play.href = habitHopURL(state.habits, today); // R17
 }
 
 // R15: the "All habits done" card over the board.
@@ -296,6 +304,7 @@ function showReward(state, today = todayISO()) {
     li.textContent = h.name;
     chips.appendChild(li);
   }
+  document.getElementById("reward-play").href = habitHopURL(state.habits, today); // R17
   document.getElementById("reward").showModal();
 }
 
