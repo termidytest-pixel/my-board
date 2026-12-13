@@ -24,3 +24,6 @@ Your own requirements start at R11.
   counted over the whole board whatever the search or category filter shows.
 - **R14** Next to each category in the category filter the board shows how many open tasks it has, like "Work (3)":
   not done and not deleted, counted over the whole board whatever the search shows.
+- **R15** When the last habit for today is ticked, the board shows the "All habits done" card: the all-habits streak
+  (the days in a row on which every habit was ticked, today included), today's habits with ticks, "Play Habit Hop"
+  and "Back to my board". Reloading the board does not show it again.

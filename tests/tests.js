@@ -26,6 +26,11 @@ function three() {
   return tasks;
 }
 
+// The board's four habits, each ticked on the given days: habitsTicked({ Water: ["2026-12-10"] }).
+function habitsTicked(days) {
+  return ["Water", "Walk", "Read", "Sleep"].map((name) => ({ id: "h-" + name.toLowerCase(), name, days: days[name] || [] }));
+}
+
 const CHECKS = [
   ["R1", "A task with an empty title is not saved", () => {
     equal(addTask([], { title: "   ", due: TODAY }).length, 0, "tasks after adding an empty title");
@@ -130,7 +135,45 @@ const CHECKS = [
     tasks = deleteTask(tasks, "t-0002");
     equal(openCount(tasks), 1, "open after one done and one deleted");
   }],
-];
+  ["R15", "All habits are done today when all four are ticked today", () => {
+    const allDoneToday = need("allDoneToday");
+    const habits = habitsTicked({ Water: [TODAY], Walk: [TODAY], Read: [TODAY], Sleep: [TODAY] });
+    equal(allDoneToday(habits, TODAY), true, "all done today");
+  }],
+  ["R15", "All habits are not done today when one is not ticked, or none are", () => {
+    const allDoneToday = need("allDoneToday");
+    const threeOfFour = habitsTicked({ Water: [TODAY], Walk: [TODAY], Read: [TODAY] });
+    equal([allDoneToday(threeOfFour, TODAY), allDoneToday(habitsTicked({}), TODAY)], [false, false], "all done today");
+  }],
+  ["R15", "All four habits ticked on each of the last three days is an all-habits streak of 3", () => {
+    const allHabitsStreak = need("allHabitsStreak");
+    const days = ["2026-12-08", "2026-12-09", TODAY];
+    const habits = habitsTicked({ Water: days, Walk: days, Read: days, Sleep: days });
+    equal(allHabitsStreak(habits, TODAY), 3, "all-habits streak");
+  }],
+  ["R15", "A day on which one habit was not ticked ends the all-habits streak", () => {
+    const allHabitsStreak = need("allHabitsStreak");
+    const days = ["2026-12-07", "2026-12-08", "2026-12-09", TODAY];
+    const habits = habitsTicked({ Water: days, Walk: days, Read: ["2026-12-07", "2026-12-09", TODAY], Sleep: days });
+    equal(allHabitsStreak(habits, TODAY), 2, "all-habits streak with Read missed on 2026-12-08");
+  }],
+  ["R16", "All habits ticked yesterday but not today is not all done today (no Play button)", () => {
+    const allDoneToday = need("allDoneToday");
+    const yesterday = ["2026-12-09"];
+    const habits = habitsTicked({ Water: yesterday, Walk: yesterday, Read: yesterday, Sleep: yesterday });
+    equal(allDoneToday(habits, TODAY), false, "all done today");
+  }],
+  ["R17", "Play opens Habit Hop with the four habits ticked today", () => {
+    const habitHopURL = need("habitHopURL");
+    const habits = habitsTicked({ Water: [TODAY], Walk: [TODAY], Read: [TODAY], Sleep: [TODAY] });
+    equal(habitHopURL(habits, TODAY), "games/habit-hop/index.html?habits=Water,Walk,Read,Sleep", "address");
+  }],
+  ["R17", "The Habit Hop address lists only the habits ticked today, names URL-encoded", () => {
+    const habitHopURL = need("habitHopURL");
+    const habits = [...habitsTicked({ Water: [TODAY], Walk: ["2026-12-09"] }),
+      { id: "h-stretch", name: "Stretch & breathe", days: [TODAY] }];
+    equal(habitHopURL(habits, TODAY), "games/habit-hop/index.html?habits=Water,Stretch%20%26%20breathe", "address");
+  }],];
 
 function runChecks() {
   return CHECKS.map(([req, name, fn]) => {

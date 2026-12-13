@@ -45,6 +45,16 @@
       <ul id="habits"></ul>
     </section>
   </main>
+
+  <dialog id="reward" aria-labelledby="reward-title">
+    <div class="streak-ring"><strong id="reward-streak">0</strong><span id="reward-days">days</span></div>
+    <h2 id="reward-title">All habits done</h2>
+    <p class="reward-line">Every habit ticked. You earned a round.</p>
+    <ul id="reward-habits" class="reward-habits" aria-label="Today's habits"></ul>
+    <a id="reward-play" class="reward-play" href="games/habit-hop/index.html">Play Habit Hop</a>
+    <p class="reward-note">Habit Hop needs a keyboard.</p>
+    <form method="dialog"><button class="reward-back">Back to my board</button></form>
+  </dialog>
   <script src="app.js"></script>
 </body>
 </html>
