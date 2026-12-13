@@ -82,6 +82,13 @@ function openCount(tasks) {
   return tasks.filter((t) => !t.deleted && t.status !== "done").length; // R13: still open = not done, not deleted
 }
 
+// R14: open tasks (not done, not deleted) per category, over the whole board, e.g. { Work: 3, Learning: 1, ... }
+function openCountByCategory(tasks) {
+  const counts = Object.fromEntries(CATEGORIES.map((c) => [c, 0]));
+  for (const t of tasks) if (!t.deleted && t.status !== "done" && t.category in counts) counts[t.category]++;
+  return counts;
+}
+
 function doneToday(tasks, today = todayISO()) {
   return tasks.filter((t) => !t.deleted && t.status === "done" && t.done_at === today).length; // R8: a deleted task no longer counts
 }
@@ -234,6 +241,10 @@ function render(state, query, category, sortBy) {
   document.getElementById("done-today").textContent = doneToday(state.tasks);
   const open = openCount(state.tasks);
   document.getElementById("open-count").textContent = `${open} open`;
+  const perCategory = openCountByCategory(state.tasks);
+  for (const option of document.getElementById("category-filter").options) {
+    if (option.value) option.textContent = `${option.value} (${perCategory[option.value]})`; // R14
+  }
 
   const habitList = document.getElementById("habits");
   habitList.innerHTML = "";
