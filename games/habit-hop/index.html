@@ -532,7 +532,7 @@ function endGame(won = false) {
   $('newBest').textContent = isNew && state.score > 0 ? 'New best score!' : '';
   refreshBest(); updateHud();
   ui.over.classList.add('show'); ui.warn.classList.remove('on');
-  sfx.end();
+  if (!won) sfx.end(); // a won round already played the bonus
 }
 
 // ---------- input ----------
@@ -652,7 +652,7 @@ function update(dt) {
     if (c.flash <= 0 && Math.random() < dt * 0.12) c.flash = 0.25;
     if (c.flash > 0) { c.flash -= dt; c.mat.emissiveIntensity = c.flash > 0 && Math.floor(c.flash * 30) % 2 ? 1.4 : 0.15; }
     else c.mat.emissiveIntensity = 0;
-    if (playing && state.invuln <= 0 && c.grow > 0.9 && c.grp.position.distanceTo(player.pos) < c.radius + 0.6) {
+    if (state.mode === 'playing' && state.invuln <= 0 && c.grow > 0.9 && c.grp.position.distanceTo(player.pos) < c.radius + 0.6) {
       state.score = Math.max(0, state.score - 15);
       state.invuln = 1.6; state.shake = 0.6; c.flash = 0.4;
       sfx.hit();
