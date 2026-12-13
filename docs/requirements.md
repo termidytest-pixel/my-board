@@ -22,3 +22,5 @@ Your own requirements start at R11.
   category is picked.
 - **R13** Next to the Tasks heading the board shows how many tasks are still open: not done and not deleted,
   counted over the whole board whatever the search or category filter shows.
+- **R14** Next to each category in the category filter the board shows how many open tasks it has, like "Work (3)":
+  not done and not deleted, counted over the whole board whatever the search shows.
