@@ -275,7 +275,9 @@ function render(state, query, category, sortBy) {
   for (const h of state.habits) {
     const row = document.createElement("li");
     row.className = "habit";
-    row.innerHTML = `<span class="name">${h.name}</span><span class="days"></span><span class="streak">${streakLabel(streak(h))}</span>`;
+    row.innerHTML = `<span class="name"></span><span class="days"></span><span class="streak"></span>`;
+    row.querySelector(".name").textContent = h.name;
+    row.querySelector(".streak").textContent = streakLabel(streak(h));
     for (let i = 6; i >= 0; i--) {
       const day = addDays(today, -i);
       const box = document.createElement("input");
