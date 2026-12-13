@@ -188,6 +188,11 @@ function streak(habit, today = todayISO()) {
   return count;
 }
 
+// R18: "1 day", otherwise "N days".
+function streakLabel(days) {
+  return days === 1 ? "1 day" : `${days} days`;
+}
+
 // R15: every habit is ticked for the given day.
 function allDoneToday(habits, today = todayISO()) {
   return habits.length > 0 && habits.every((h) => h.days.includes(today));
@@ -270,7 +275,7 @@ function render(state, query, category, sortBy) {
   for (const h of state.habits) {
     const row = document.createElement("li");
     row.className = "habit";
-    row.innerHTML = `<span class="name">${h.name}</span><span class="days"></span><span class="streak">${streak(h)} days</span>`;
+    row.innerHTML = `<span class="name">${h.name}</span><span class="days"></span><span class="streak">${streakLabel(streak(h))}</span>`;
     for (let i = 6; i >= 0; i--) {
       const day = addDays(today, -i);
       const box = document.createElement("input");

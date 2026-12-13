@@ -173,8 +173,12 @@ const CHECKS = [
     const habits = [...habitsTicked({ Water: [TODAY], Walk: ["2026-12-09"] }),
       { id: "h-stretch", name: "Stretch & breathe", days: [TODAY] }];
     equal(habitHopURL(habits, TODAY), "games/habit-hop/index.html?habits=Water,Stretch%20%26%20breathe", "address");
-  }],];
-
+  }],
+  ["R18", "A habit streak reads \"1 day\" for one day and \"days\" for any other number", () => {
+    const streakLabel = need("streakLabel");
+    equal([streakLabel(0), streakLabel(1), streakLabel(2), streakLabel(12)], ["0 days", "1 day", "2 days", "12 days"], "labels");
+  }],
+];
 function runChecks() {
   return CHECKS.map(([req, name, fn]) => {
     try { fn(); return { req, name, ok: true }; }

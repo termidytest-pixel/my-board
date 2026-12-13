@@ -31,3 +31,4 @@ Your own requirements start at R11.
 - **R17** Play opens Habit Hop with one orb for each habit ticked today. The round ends when every orb is caught
   (with the +25 routine bonus) or after 60 seconds, and its end screen links back to the board. Opened on its own,
   the game plays as before.
+- **R18** Each habit's streak reads "1 day" for one day and "N days" for any other number, like "0 days" or "12 days".
