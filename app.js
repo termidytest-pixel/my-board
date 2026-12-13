@@ -85,7 +85,7 @@ function openCount(tasks) {
 // R14: open tasks (not done, not deleted) per category, over the whole board, e.g. { Work: 3, Learning: 1, ... }
 function openCountByCategory(tasks) {
   const counts = Object.fromEntries(CATEGORIES.map((c) => [c, 0]));
-  for (const t of tasks) if (!t.deleted && t.status !== "done" && t.category in counts) counts[t.category]++;
+  for (const t of tasks) if (!t.deleted && t.status !== "done" && Object.hasOwn(counts, t.category)) counts[t.category]++;
   return counts;
 }
 
