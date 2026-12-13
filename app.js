@@ -281,6 +281,7 @@ function render(state, query, category, sortBy) {
     }
     habitList.appendChild(row);
   }
+  document.getElementById("play-habit-hop").hidden = !allDoneToday(state.habits, today); // R16
 }
 
 // R15: the "All habits done" card over the board.

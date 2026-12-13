@@ -27,3 +27,4 @@ Your own requirements start at R11.
 - **R15** When the last habit for today is ticked, the board shows the "All habits done" card: the all-habits streak
   (the days in a row on which every habit was ticked, today included), today's habits with ticks, "Play Habit Hop"
   and "Back to my board". Reloading the board does not show it again.
+- **R16** While every habit for today is ticked, the Habits panel shows a "Play Habit Hop" button.
