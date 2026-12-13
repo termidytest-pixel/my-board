@@ -188,6 +188,29 @@ function streak(habit, today = todayISO()) {
   return count;
 }
 
+// R18: "1 day", otherwise "N days".
+function streakLabel(days) {
+  return days === 1 ? "1 day" : `${days} days`;
+}
+
+// R15: every habit is ticked for the given day.
+function allDoneToday(habits, today = todayISO()) {
+  return habits.length > 0 && habits.every((h) => h.days.includes(today));
+}
+
+// R15: the days in a row, today included, on which every habit was ticked.
+function allHabitsStreak(habits, today = todayISO()) {
+  let count = 0;
+  for (let day = today; allDoneToday(habits, day); day = addDays(day, -1)) count++;
+  return count;
+}
+
+// R17: the Habit Hop address, with one orb for each habit ticked on the given day.
+function habitHopURL(habits, today = todayISO()) {
+  const ticked = habits.filter((h) => h.days.includes(today)).map((h) => encodeURIComponent(h.name));
+  return "games/habit-hop/index.html?habits=" + ticked.join(",");
+}
+
 // ---------- storage ----------
 
 function load(storage = localStorage) {
@@ -252,7 +275,9 @@ function render(state, query, category, sortBy) {
   for (const h of state.habits) {
     const row = document.createElement("li");
     row.className = "habit";
-    row.innerHTML = `<span class="name">${h.name}</span><span class="days"></span><span class="streak">${streak(h)} days</span>`;
+    row.innerHTML = `<span class="name"></span><span class="days"></span><span class="streak"></span>`;
+    row.querySelector(".name").textContent = h.name;
+    row.querySelector(".streak").textContent = streakLabel(streak(h));
     for (let i = 6; i >= 0; i--) {
       const day = addDays(today, -i);
       const box = document.createElement("input");
@@ -260,11 +285,34 @@ function render(state, query, category, sortBy) {
       box.title = day;
       box.checked = h.days.includes(day);
       box.disabled = box.checked;
-      box.onchange = () => update(state, { habits: markHabit(state.habits, h.id, day) });
+      box.onchange = () => {
+        const wasAllDone = allDoneToday(state.habits, today);
+        update(state, { habits: markHabit(state.habits, h.id, day) });
+        if (!wasAllDone && allDoneToday(state.habits, today)) showReward(state, today); // R15: only on the last tick
+      };
       row.querySelector(".days").appendChild(box);
     }
     habitList.appendChild(row);
   }
+  const play = document.getElementById("play-habit-hop");
+  play.hidden = !allDoneToday(state.habits, today); // R16
+  play.href = habitHopURL(state.habits, today); // R17
+}
+
+// R15: the "All habits done" card over the board.
+function showReward(state, today = todayISO()) {
+  const days = allHabitsStreak(state.habits, today);
+  document.getElementById("reward-streak").textContent = days;
+  document.getElementById("reward-days").textContent = days === 1 ? "day" : "days";
+  const chips = document.getElementById("reward-habits");
+  chips.innerHTML = "";
+  for (const h of state.habits) {
+    const li = document.createElement("li");
+    li.textContent = h.name;
+    chips.appendChild(li);
+  }
+  document.getElementById("reward-play").href = habitHopURL(state.habits, today); // R17
+  document.getElementById("reward").showModal();
 }
 
 function update(state, change) {

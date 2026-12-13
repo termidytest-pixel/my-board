@@ -47,6 +47,7 @@
   button { font: 700 17px inherit; color: #1d1233; border: 0; border-radius: 999px; padding: 12px 26px; cursor: pointer;
     background: linear-gradient(90deg, #ffd27a, #ff9a8b); box-shadow: 0 6px 20px rgba(255,150,120,.4); }
   button:hover { filter: brightness(1.06); }
+  .back { display: inline-block; margin-top: 14px; color: #fff; font-weight: 700; text-decoration: underline; }
   .best { margin: 14px 0 0; opacity: .8; font-size: 14px; }
   .big { font-size: 64px; font-weight: 800; margin: 4px 0; font-variant-numeric: tabular-nums; }
   #newBest { color: #ffd27a; font-weight: 800; letter-spacing: .05em; min-height: 1.3em; margin: 0 0 14px; }
@@ -91,7 +92,7 @@
       <li><kbd>↑</kbd><kbd>↓</kbd> Climb / dive</li>
       <li><kbd>R</kbd> Restart at any time</li>
     </ul>
-    <p class="rules">Each orb is +10. Collect all four habits for a +25 routine bonus.<br>Storm clouds cost 15 points. You have 60 seconds.</p>
+    <p class="rules" id="rules">Each orb is +10. Collect all four habits for a +25 routine bonus.<br>Storm clouds cost 15 points. You have 60 seconds.</p>
     <button id="startBtn">Press Space to start</button>
     <p class="best">Best score: <span id="titleBest">0</span></p>
   </div>
@@ -99,11 +100,12 @@
 
 <div id="over" class="overlay">
   <div class="card">
-    <h2>Time's up!</h2>
+    <h2 id="overTitle">Time's up!</h2>
     <div class="big" id="finalScore">0</div>
     <p id="newBest"></p>
     <button id="againBtn">Press R to fly again</button>
     <p class="best">Best score: <span id="overBest">0</span></p>
+    <a id="backBtn" class="back" href="../../index.html" hidden>Back to my board</a>
   </div>
 </div>
 
@@ -123,6 +125,18 @@ const HABITS = [
   { name: 'Read',  color: 0xffd54f, css: '#ffd54f', note: 659.25 },
   { name: 'Sleep', color: 0xc39bff, css: '#c39bff', note: 783.99 },
 ];
+// R17: opened from the board as ?habits=Water,Walk,... -> one orb per listed habit, no respawn.
+// Unknown names are dropped; with no list the game plays as before.
+const ROUND = (() => {
+  const params = new URLSearchParams(location.search);
+  if (!params.has('habits')) return null;
+  const types = [];
+  for (const name of params.get('habits').split(',')) {
+    const i = HABITS.findIndex(h => h.name === name);
+    if (i >= 0 && !types.includes(i)) types.push(i);
+  }
+  return types.length ? types : null;
+})();
 const SUN_DIR = new THREE.Vector3(-0.55, 0.16, -0.82).normalize();
 
 // seeded random for a stable island layout
@@ -352,8 +366,9 @@ const LABELS = HABITS.map(h => labelTexture(h.name, h.css));
 const orbGeo = new THREE.IcosahedronGeometry(0.62, 1);
 const ringGeo = new THREE.TorusGeometry(0.95, 0.05, 6, 28);
 const orbs = [];
-for (let i = 0; i < ORB_COUNT; i++) {
-  const type = i % HABITS.length, h = HABITS[type];
+const ORB_TYPES = ROUND || Array.from({ length: ORB_COUNT }, (_, i) => i % HABITS.length);
+for (const type of ORB_TYPES) {
+  const h = HABITS[type];
   const grp = new THREE.Group();
   const core = new THREE.Mesh(orbGeo, new THREE.MeshBasicMaterial({ color: h.color }));
   const ring = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: 0xffffff }));
@@ -364,7 +379,7 @@ for (let i = 0; i < ORB_COUNT; i++) {
   label.scale.set(3.0, 0.85, 1); label.position.y = 1.75;
   grp.add(halo, core, ring, label);
   scene.add(grp);
-  orbs.push({ grp, core, ring, type, base: new THREE.Vector3(), phase: Math.random() * 6 });
+  orbs.push({ grp, core, ring, type, base: new THREE.Vector3(), phase: Math.random() * 6, caught: false });
 }
 
 function placeOrb(o) {
@@ -501,22 +516,23 @@ function startGame() {
   state.mode = 'playing'; state.score = 0; state.time = ROUND_TIME; state.invuln = 0; state.lastSec = ROUND_TIME;
   state.routine.clear(); state.shake = 0;
   resetPlayer();
-  orbs.forEach(o => o.base.set(9999, 0, 9999));
+  orbs.forEach(o => { o.base.set(9999, 0, 9999); o.caught = false; o.grp.visible = true; });
   orbs.forEach(placeOrb);
   clouds.forEach(c => { c.active = false; c.grp.visible = false; });
   setCloudCount(CLOUD_START);
   ui.title.classList.remove('show'); ui.over.classList.remove('show');
   sfx.start(); updateHud();
 }
-function endGame() {
+function endGame(won = false) {
   state.mode = 'over'; state.time = 0;
+  $('overTitle').textContent = won ? 'Full routine!' : "Time's up!";
   const isNew = state.score > state.best;
   if (isNew) { state.best = state.score; saveBest(state.best); }
   $('finalScore').textContent = state.score;
   $('newBest').textContent = isNew && state.score > 0 ? 'New best score!' : '';
   refreshBest(); updateHud();
   ui.over.classList.add('show'); ui.warn.classList.remove('on');
-  sfx.end();
+  if (!won) sfx.end(); // a won round already played the bonus
 }
 
 // ---------- input ----------
@@ -589,6 +605,7 @@ function update(dt) {
 
   // orbs
   for (const o of orbs) {
+    if (o.caught) continue;
     o.grp.position.set(o.base.x, o.base.y + Math.sin(elapsed * 2 + o.phase) * 0.35, o.base.z);
     o.core.rotation.y += dt * 1.2; o.core.rotation.x += dt * 0.7;
     o.ring.rotation.x = elapsed * 1.3 + o.phase; o.ring.rotation.y = elapsed * 0.9;
@@ -599,6 +616,16 @@ function update(dt) {
       spawnBurst(o.grp.position, h.color);
       popText(o.grp.position, `+10 ${h.name}`, h.css);
       state.routine.add(o.type);
+      if (ROUND) { // R17: a caught orb is gone; catching them all wins the round
+        o.caught = true; o.grp.visible = false;
+        if (orbs.every(q => q.caught)) {
+          state.score += 25; sfx.bonus();
+          popText(tmpV.copy(player.pos).add(new THREE.Vector3(0, 2.5, 0)), 'Full routine! +25', '#ffd27a');
+          endGame(true);
+        }
+        updateHud();
+        continue;
+      }
       if (state.routine.size === HABITS.length) {
         state.score += 25; state.routine.clear(); sfx.bonus();
         popText(tmpV.copy(player.pos).add(new THREE.Vector3(0, 2.5, 0)), 'Full routine! +25', '#ffd27a');
@@ -625,7 +652,7 @@ function update(dt) {
     if (c.flash <= 0 && Math.random() < dt * 0.12) c.flash = 0.25;
     if (c.flash > 0) { c.flash -= dt; c.mat.emissiveIntensity = c.flash > 0 && Math.floor(c.flash * 30) % 2 ? 1.4 : 0.15; }
     else c.mat.emissiveIntensity = 0;
-    if (playing && state.invuln <= 0 && c.grow > 0.9 && c.grp.position.distanceTo(player.pos) < c.radius + 0.6) {
+    if (state.mode === 'playing' && state.invuln <= 0 && c.grow > 0.9 && c.grp.position.distanceTo(player.pos) < c.radius + 0.6) {
       state.score = Math.max(0, state.score - 15);
       state.invuln = 1.6; state.shake = 0.6; c.flash = 0.4;
       sfx.hit();
@@ -642,8 +669,8 @@ function update(dt) {
     if (b.t > 0.55) { scene.remove(b.m); b.m.material.dispose(); bursts.splice(i, 1); }
   }
 
-  // timer
-  if (playing) {
+  // timer (checks the mode again: catching the last orb can end the round in this same frame)
+  if (state.mode === 'playing') {
     state.time -= dt;
     const elapsedRound = ROUND_TIME - state.time;
     const want = CLOUD_START + Math.min(CLOUD_MAX - CLOUD_START, Math.floor(elapsedRound / 15));
@@ -669,6 +696,13 @@ function update(dt) {
 }
 
 // ---------- boot ----------
+if (ROUND) {
+  for (const sel of ['#routine', '.legend'])
+    [...document.querySelector(sel).children].forEach((chip, i) => { chip.hidden = !ROUND.includes(i); });
+  $('rules').textContent = `Each orb is +10. Catch all ${ROUND.length} of today's habits for a +25 bonus. ` +
+    'Storm clouds cost 15 points. You have 60 seconds.';
+  $('backBtn').hidden = false;
+}
 resetPlayer();
 camera.position.set(0, 16, 58);
 orbs.forEach(placeOrb);

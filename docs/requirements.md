@@ -24,3 +24,11 @@ Your own requirements start at R11.
   counted over the whole board whatever the search or category filter shows.
 - **R14** Next to each category in the category filter the board shows how many open tasks it has, like "Work (3)":
   not done and not deleted, counted over the whole board whatever the search shows.
+- **R15** When the last habit for today is ticked, the board shows the "All habits done" card: the all-habits streak
+  (the days in a row on which every habit was ticked, today included), today's habits with ticks, "Play Habit Hop"
+  and "Back to my board". Reloading the board does not show it again.
+- **R16** While every habit for today is ticked, the Habits panel shows a "Play Habit Hop" button.
+- **R17** Play opens Habit Hop with one orb for each habit ticked today. The round ends when every orb is caught
+  (with the +25 routine bonus) or after 60 seconds, and its end screen links back to the board. Opened on its own,
+  the game plays as before.
+- **R18** Each habit's streak reads "1 day" for one day and "N days" for any other number, like "0 days" or "12 days".
