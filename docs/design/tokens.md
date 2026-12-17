@@ -13,7 +13,7 @@ The colours, font and rules of the My Board design system from lesson 1-13-6, as
 | text | #F1FAEE | what people read (12.4:1 on ground) |
 | muted | #A8C4CC | what supports it: counts, dates, hints (5.2:1) |
 | mint (the accent) | #FFB054 | things to press and things achieved: buttons, links, ticks, the streak ring (5.3:1). Text on it is dark navy (8.7:1) |
-| late | #FF8F87 | a task past its due date, and nothing else |
+| late | #FF6666 | a task past its due date, and nothing else: its title and date, in bold (4.7:1 on panel, 5.5:1 on ground) |
 | remove | #8399A8 | the × that removes a task (4.5:1 on panel) |
 
 The accent was mint (#A8DADC) when the system was made; in the lesson it was changed to a warm orange. The token kept its name, `mint`, so everything that uses it keeps working.

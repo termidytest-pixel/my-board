@@ -9,7 +9,7 @@
   --line: #2a3c54;
   --muted: #a8c4cc;
   --faint: #7f95a3;
-  --overdue: #ff8f87;   /* red that stays readable on navy */
+  --overdue: #ff6666;   /* clear red, apart from the orange accent: 4.67:1 on panel, 5.52:1 on navy */
   color-scheme: dark;
   accent-color: var(--seafoam);
 }
@@ -74,7 +74,7 @@ ul { list-style: none; margin: 0; padding: 0; }
 .task .title { flex: 1; }
 .task .category { font-size: 13px; color: var(--seafoam); background: #1f4a52; border: 1px solid var(--teal); border-radius: 10px; padding: 2px 8px; }
 .task .due { font-size: 13px; color: var(--muted); width: 56px; text-align: right; }
-.task.overdue .title, .task.overdue .due { color: var(--overdue); }
+.task.overdue .title, .task.overdue .due { color: var(--overdue); font-weight: 700; }
 .task.done .title { text-decoration: line-through; color: var(--faint); }
 .task .delete { background: none; border: none; color: var(--faint); font-size: 18px; padding: 0 4px; }
 
